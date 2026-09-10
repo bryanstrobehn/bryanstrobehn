@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valheim Cheat Flag · Bryan Strobehn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:    #0d0f14;
+      --bg2:   #13161d;
+      --bg3:   #1c2030;
+      --border: rgba(255,255,255,0.08);
+      --accent: #d4722a;
+      --text:       #c8d0e0;
+      --text-muted: #7a8499;
+      --text-dim:   #a0aabb;
+      --green: #00e676;
+      --red:   #ff5f56;
+      --amber: #ffab40;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body:    'Barlow', sans-serif;
+      --font-mono:    'DM Mono', ui-monospace, monospace;
+    }
+
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 19px; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+    /* ── Shell ── */
+    .shell { display: grid; grid-template-columns: 1fr; grid-template-rows: 65px 1fr 33px; height: 100vh; overflow: hidden; }
+
+    /* ── Topbar ── */
+    .topbar { grid-column: 1 / -1; background: #0a0c10; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 2rem; gap: 1.25rem; }
+    .topbar-logo { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+    .topbar-logo span { color: rgba(255,255,255,0.25); font-weight: 400; }
+    .topbar-nav { margin-left: auto; display: flex; align-items: center; gap: 1.5rem; }
+    .topbar-nav a { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.45); text-decoration: none; transition: color 0.15s; }
+    .topbar-nav a:hover { color: rgba(255,255,255,0.85); }
+    .topbar-nav a.active { color: var(--accent); border-bottom: 1px solid var(--accent); padding-bottom: 1px; }
+
+    /* ── Content ── */
+    .content { overflow-y: auto; padding: 2.5rem 3rem 4rem; background: radial-gradient(ellipse 60% 40% at 80% 0%, rgba(212,114,42,0.04) 0%, transparent 70%), var(--bg); }
+    .inner { max-width: 780px; margin: 0 auto; }
+
+    /* ── App header ── */
+    .app-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .app-icon { font-size: 2.5rem; line-height: 1; }
+    .app-name { font-family: var(--font-display); font-size: 2rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; line-height: 1; }
+    .app-tagline { font-size: 0.88rem; color: var(--text-muted); margin-top: 0.35rem; }
+
+    .intro { font-size: 0.95rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 1rem; }
+    .intro strong { color: #e8ecf4; font-weight: 500; }
+
+    .privacy-pill { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); background: rgba(0,230,118,0.1); border: 1px solid rgba(0,230,118,0.2); padding: 0.3rem 0.7rem; border-radius: 3px; margin-bottom: 2rem; }
+    .privacy-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 5px var(--green); }
+
+    /* ── Dropzone ── */
+    .dropzone {
+      display: block;
+      border: 1.5px dashed rgba(255,255,255,0.18); border-radius: 8px;
+      background: var(--bg2); padding: 2.75rem 1.5rem; text-align: center;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--bg3); }
+    .dropzone-icon { font-size: 2rem; opacity: 0.5; margin-bottom: 0.6rem; }
+    .dropzone-main { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #e8ecf4; }
+    .dropzone-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem; }
+    .dropzone input { display: none; }
+
+    /* ── Result card ── */
+    .result { margin-top: 1.75rem; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .result[hidden], .error[hidden] { display: none; }
+
+    .result-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    .result-name { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+    .result-file { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); }
+
+    .flag-banner { padding: 1.1rem 1.5rem; display: flex; align-items: center; gap: 0.8rem; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .flag-banner .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .flag-banner.flagged { background: rgba(255,95,86,0.08); color: #ff8a82; }
+    .flag-banner.flagged .dot { background: var(--red); box-shadow: 0 0 6px var(--red); }
+    .flag-banner.clean { background: rgba(0,230,118,0.08); color: var(--green); }
+    .flag-banner.clean .dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--border); }
+    .detail-cell { background: var(--bg2); padding: 0.9rem 1.5rem; }
+    .detail-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.25rem; }
+    .detail-value { font-family: var(--font-mono); font-size: 0.9rem; color: #e8ecf4; }
+
+    .result-block { padding: 1rem 1.5rem; border-top: 1px solid var(--border); }
+    .result-block .block-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .result-block .block-body { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim); line-height: 1.7; word-break: break-word; }
+    .result-block.warn { background: rgba(255,171,64,0.06); }
+    .result-block.warn .block-label { color: var(--amber); }
+
+    /* ── Action ── */
+    .action { padding: 1.5rem; border-top: 1px solid var(--border); }
+    .dl-btn { display: inline-flex; align-items: center; gap: 0.6rem; background: var(--accent); color: #fff; border: none; text-decoration: none; padding: 0.8rem 1.75rem; font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 4px; cursor: pointer; transition: background 0.15s; }
+    .dl-btn:hover { background: #be641f; }
+    .dl-btn:disabled { opacity: 0.5; cursor: default; }
+    .action-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.75rem; line-height: 1.55; }
+    .clean-msg { font-size: 0.9rem; color: var(--text-dim); line-height: 1.6; }
+
+    .guarantee { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-top: 0.9rem; padding-left: 0.9rem; border-left: 2px solid var(--border); line-height: 1.7; }
+
+    /* ── Error ── */
+    .error { margin-top: 1.75rem; background: rgba(255,95,86,0.06); border: 1px solid rgba(255,95,86,0.2); border-radius: 8px; padding: 1.25rem 1.5rem; }
+    .error-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #ff8a82; margin-bottom: 0.4rem; }
+    .error-body { font-size: 0.86rem; color: var(--text-dim); line-height: 1.6; }
+    .error-body code { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+
+    /* ── How-to ── */
+    .section { margin-top: 3rem; }
+    .section-label { font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+    ol.steps { list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 0.85rem; }
+    ol.steps li { counter-increment: step; position: relative; padding-left: 2.25rem; font-size: 0.9rem; color: var(--text-dim); line-height: 1.6; }
+    ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; color: var(--accent); background: var(--bg2); border: 1px solid var(--border); border-radius: 50%; }
+    ol.steps strong { color: #e8ecf4; font-weight: 500; }
+    .path { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); background: var(--bg2); border: 1px solid var(--border); border-radius: 3px; padding: 0.1rem 0.4rem; word-break: break-all; }
+
+    .notes { font-size: 0.84rem; color: var(--text-muted); line-height: 1.7; }
+    .notes p { margin-bottom: 0.7rem; }
+    .notes strong { color: var(--text-dim); font-weight: 500; }
+
+    .page-footer { margin-top: 3rem; }
+    .page-footer a { font-size: 0.78rem; color: var(--text-muted); text-decoration: none; letter-spacing: 0.04em; transition: color 0.15s; }
+    .page-footer a:hover { color: var(--accent); }
+
+    /* ── Statusbar ── */
+    .statusbar { grid-column: 1 / -1; background: #080a0d; border-top: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; gap: 1.75rem; font-size: 0.7rem; letter-spacing: 0.06em; color: var(--text-muted); }
+    .statusbar-pip { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 5px var(--green); }
+
+    /* ── Mobile hamburger ── */
+    #nav-toggle { display: none; background: none; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; color: var(--text-muted); padding: 0.3rem 0.45rem; margin-left: auto; align-items: center; justify-content: center; flex-shrink: 0; transition: color 0.15s, border-color 0.15s; }
+    #nav-toggle:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+    @media (max-width: 768px) {
+      #nav-toggle { display: flex; }
+      .topbar-nav { display: none; position: fixed; top: 65px; right: 0; background: #0a0c10; border: 1px solid var(--border); border-top: none; flex-direction: column; padding: 0.75rem 1.5rem 1rem; gap: 0.75rem; min-width: 160px; z-index: 200; }
+      .topbar-nav.open { display: flex; }
+      .topbar-nav a { font-size: 0.85rem; }
+      .content { padding: 1.5rem 1.25rem 3rem; }
+      .statusbar { padding: 0 1.25rem; gap: 0.75rem; flex-wrap: wrap; }
+      .detail-cell, .result-block, .action, .result-head, .flag-banner { padding-left: 1.1rem; padding-right: 1.1rem; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e2330; border-radius: 2px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="topbar-logo">BS<span>/</span>LAUNCHER</div>
+    <nav class="topbar-nav" id="topbar-nav">
+      <a href="../../index.html">Portfolio</a>
+      <a href="../index.html">Projects</a>
+    </nav>
+    <button id="nav-toggle" aria-label="Menu"><svg width="18" height="14" viewBox="0 0 18 14" fill="currentColor"><rect width="18" height="2" rx="1"/><rect y="6" width="18" height="2" rx="1"/><rect y="12" width="18" height="2" rx="1"/></svg></button>
+  </div>
+
+  <div class="content">
+    <div class="inner">
+
+      <div class="app-header">
+        <div class="app-icon">&#9876;&#65039;</div>
+        <div>
+          <div class="app-name">Valheim Cheat Flag</div>
+          <div class="app-tagline">Inspect &amp; clear the 1.0 achievement lockout &nbsp;&middot;&nbsp; Runs in your browser</div>
+        </div>
+      </div>
+
+      <p class="intro">
+        Valheim 1.0 permanently marks any character that has ever run <strong>devcommands</strong> as
+        ineligible for Steam achievements &mdash; including retroactively, for saves that used the console
+        during Early Access. This tool reads your character file, tells you whether it&rsquo;s flagged, and
+        hands back a fixed copy that <strong>changes only that one flag</strong> (plus the file&rsquo;s checksum).
+        Skills, inventory, map, and world list are left exactly as they were.
+      </p>
+      <span class="privacy-pill">Nothing is uploaded &mdash; the file never leaves your computer</span>
+
+      <label class="dropzone" id="drop">
+        <div class="dropzone-icon">&#128193;</div>
+        <div class="dropzone-main">Drop a .fch file here</div>
+        <div class="dropzone-sub">or click to choose one &nbsp;&middot;&nbsp; e.g. &ldquo;magni meadslosh.fch&rdquo;</div>
+        <input type="file" id="file" accept=".fch">
+      </label>
+
+      <div class="result" id="result" hidden></div>
+      <div class="error" id="error" hidden></div>
+
+      <div class="section">
+        <div class="section-label">1 &middot; Get your character file</div>
+        <ol class="steps">
+          <li>Launch Valheim and select the character you want to clean &mdash; <strong>don&rsquo;t</strong> enter a world.</li>
+          <li>Click <strong>Manage saves</strong>, then <strong>Move to local</strong>. (Skip if it&rsquo;s already a local character.)</li>
+          <li>Close Valheim entirely.</li>
+          <li>Open the folder it was moved to &mdash; paste this into the File Explorer address bar (<code>AppData</code> is hidden, so it won&rsquo;t show by browsing):<br>
+            <span class="path">%USERPROFILE%\AppData\LocalLow\IronGate\Valheim\characters_local</span></li>
+          <li>Confirm <strong>&lt;your character&gt;.fch</strong> is there. You want the <code>.fch</code> file &mdash; <strong>not</strong> the <code>.fch.old</code> next to it (that&rsquo;s Valheim&rsquo;s own backup).</li>
+        </ol>
+      </div>
+
+      <div class="section">
+        <div class="section-label">2 &middot; Clean it with this tool</div>
+        <ol class="steps">
+          <li>Drop that <strong>.fch</strong> onto the box above (or click to pick it). Everything happens in your browser &mdash; the file is never uploaded.</li>
+          <li>The tool shows the character and whether the cheat flag is set:
+            <br>&bull; <strong>Flag present</strong> &rarr; click <strong>Download cleaned &lt;name&gt;.fch</strong>.
+            <br>&bull; <strong>Flag absent</strong> &rarr; the character is already clean; there&rsquo;s nothing to download.</li>
+          <li>The cleaned file is your original with <strong>one byte changed</strong> (the flag) and the file&rsquo;s checksum recomputed. Skills, inventory, map, and world list are untouched.</li>
+          <li>If the tool also lists <strong>cheated items</strong>, those are console-spawned items still in your inventory. They block achievements on their own &mdash; drop them in-game once the cleaned character loads (step 3).</li>
+        </ol>
+      </div>
+
+      <div class="section">
+        <div class="section-label">3 &middot; Put the cleaned file back</div>
+        <ol class="steps">
+          <li>Copy the downloaded <strong>.fch</strong> into <span class="path">characters_local</span>, overwriting the existing file. Keep the same name. (Back up the original somewhere first if you want a safety net.)</li>
+          <li>Optionally delete the matching <code>.fch.old</code> &mdash; not required, but harmless.</li>
+          <li>Launch Valheim. <strong>Don&rsquo;t</strong> move the character back to the cloud yet.</li>
+          <li>Load the character, enter any world, and open the <strong>Achievements</strong> tab &mdash; you should no longer see the &ldquo;permanently disabled&rdquo; message.</li>
+          <li>If it checks out, return to the menu and <strong>Move to cloud</strong> to re-enable Steam Cloud sync. The fix survives the round trip (and joining multiplayer servers).</li>
+        </ol>
+      </div>
+
+      <div class="section notes">
+        <div class="section-label">Notes</div>
+        <p><strong>What counts as cheated.</strong> Only three things block achievements: the character cheat flag (what this clears), any item in your inventory that was spawned via console, and playing on a world with modifiers the settings screen can&rsquo;t produce. Command <em>history</em> shown by the tool is cosmetic &mdash; it doesn&rsquo;t affect eligibility.</p>
+        <p><strong>Older saves.</strong> The tool only understands Valheim 1.0 character files. If you get a version error, load the character in Valheim 1.0 once (which upgrades it) and try again.</p>
+        <p><strong>Checksum.</strong> The file ends with a SHA-512 of its contents; the tool recomputes it so the game loads the edited file without complaint.</p>
+      </div>
+
+      <div class="page-footer">
+        <a href="../index.html">&larr; Back to Projects</a>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <div class="statusbar-pip"></div>
+    <span>Valheim Cheat Flag</span>
+    <span>&middot;</span>
+    <span>100% client-side</span>
+    <span>&middot;</span>
+    <span>Valheim 1.0 &middot; character files only</span>
+  </div>
+
+</div><!-- /shell -->
+
+<script type="module">
+  import { parseFch, summarize, clearCheatFlag, FormatError, UnsupportedVersionError } from './fch.js';
+  import { decodeText } from './zpackage.js';
+
+  const drop    = document.getElementById('drop');
+  const fileIn  = document.getElementById('file');
+  const resultEl = document.getElementById('result');
+  const errorEl  = document.getElementById('error');
+
+  const navToggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('topbar-nav');
+  navToggle.addEventListener('click', () => nav.classList.toggle('open'));
+  document.addEventListener('click', e => { if (!e.target.closest('.topbar')) nav.classList.remove('open'); });
+
+  ;['dragenter', 'dragover'].forEach(ev =>
+    drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+  ;['dragleave', 'drop'].forEach(ev =>
+    drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', e => {
+    const f = e.dataTransfer?.files?.[0];
+    if (f) handleFile(f);
+  });
+  fileIn.addEventListener('change', () => {
+    if (fileIn.files[0]) handleFile(fileIn.files[0]);
+  });
+
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hexHash = h => (h >>> 0).toString(16).padStart(8, '0');
+
+  function showError(title, body) {
+    resultEl.hidden = true;
+    errorEl.hidden = false;
+    errorEl.innerHTML = `<div class="error-title">${esc(title)}</div><div class="error-body">${body}</div>`;
+  }
+
+  async function handleFile(file) {
+    errorEl.hidden = true;
+    resultEl.hidden = true;
+
+    let bytes;
+    try {
+      bytes = new Uint8Array(await file.arrayBuffer());
+    } catch {
+      showError('Could not read that file', 'Try choosing it again.');
+      return;
+    }
+
+    let profile;
+    try {
+      profile = await parseFch(bytes);
+    } catch (err) {
+      if (err instanceof UnsupportedVersionError) {
+        showError('Not a Valheim 1.0 save',
+          `This character file is version <code>${err.found}</code>; the tool understands version 46 (Valheim 1.0). ` +
+          `Load the character in Valheim 1.0 once so the game upgrades it, then try again.`);
+      } else if (err instanceof FormatError) {
+        showError("Couldn't read this file",
+          `${esc(err.message)}<br><br>Make sure it&rsquo;s a <code>.fch</code> character file straight from ` +
+          `<code>characters_local</code> and hasn&rsquo;t been edited by another tool.`);
+      } else {
+        showError('Something went wrong', esc(err.message || String(err)));
+      }
+      return;
+    }
+
+    // Flag state and clearing never depend on the inventory parse; treat that part as best-effort.
+    let summary, inventoryFailed = false;
+    try {
+      summary = summarize(profile);
+    } catch (err) {
+      inventoryFailed = true;
+      summary = {
+        name: decodeText(profile.name),
+        created: new Date(Number(profile.dateCreated) * 1000),
+        worldCount: profile.worlds.length,
+        usedCheats: profile.usedCheats,
+        commandHistory: [],
+        inventory: null,
+      };
+    }
+
+    render(file.name, bytes, summary, inventoryFailed);
+  }
+
+  function render(fileName, bytes, s, inventoryFailed) {
+    const flagged = s.usedCheats;
+    const cheatedItems = (s.inventory || []).filter(i => i.cheated);
+    const created = s.created && !isNaN(s.created) ? s.created.toISOString().slice(0, 10) : '—';
+
+    let html = '';
+
+    html += `<div class="result-head">
+      <span class="result-name">${esc(s.name || 'Unnamed')}</span>
+      <span class="result-file">${esc(fileName)}</span>
+    </div>`;
+
+    html += `<div class="flag-banner ${flagged ? 'flagged' : 'clean'}">
+      <span class="dot"></span>
+      ${flagged ? 'Cheat flag present — achievements disabled' : 'Cheat flag absent — character is clean'}
+    </div>`;
+
+    html += `<div class="detail-grid">
+      <div class="detail-cell"><div class="detail-label">Created</div><div class="detail-value">${created}</div></div>
+      <div class="detail-cell"><div class="detail-label">Worlds</div><div class="detail-value">${s.worldCount}</div></div>
+      <div class="detail-cell"><div class="detail-label">Inventory</div><div class="detail-value">${
+        inventoryFailed ? 'unreadable' : s.inventory === null ? 'never spawned' : `${s.inventory.length} items`
+      }</div></div>
+      <div class="detail-cell"><div class="detail-label">Cheated items</div><div class="detail-value">${
+        inventoryFailed ? '—' : cheatedItems.length
+      }</div></div>
+    </div>`;
+
+    if (cheatedItems.length) {
+      html += `<div class="result-block warn">
+        <div class="block-label">Cheated items — drop these in-game or achievements stay blocked</div>
+        <div class="block-body">${cheatedItems.map(i =>
+          `prefab ${hexHash(i.prefabHash)} &times;${i.stack} at slot (${i.gridX},${i.gridY})`).join('<br>')}</div>
+      </div>`;
+    }
+
+    if (s.commandHistory && s.commandHistory.length) {
+      const hist = s.commandHistory
+        .slice()
+        .sort((a, b) => b.count - a.count)
+        .map(c => `${esc(decodeTextSafe(c.command))} &times;${Math.round(c.count)}`)
+        .join(', ');
+      html += `<div class="result-block">
+        <div class="block-label">Console command history (cosmetic — does not affect eligibility)</div>
+        <div class="block-body">${hist}</div>
+      </div>`;
+    }
+
+    html += `<div class="action" id="action"></div>`;
+
+    resultEl.innerHTML = html;
+    resultEl.hidden = false;
+
+    const action = document.getElementById('action');
+    if (!flagged) {
+      action.innerHTML = `<div class="clean-msg">This character isn&rsquo;t flagged &mdash; nothing to clear.${
+        cheatedItems.length ? ' But it still carries cheated items (above), which block achievements until dropped in-game.' : ''
+      }</div>`;
+      return;
+    }
+
+    action.innerHTML = `
+      <button class="dl-btn" id="dlBtn">&#8595;&nbsp; Download cleaned ${esc(fileName)}</button>
+      <div class="action-note">Then quit Valheim, back up your original, and copy this over it in <span class="path">characters_local</span>.</div>
+      <div class="guarantee">The cleaned file is byte-for-byte identical to the original except:<br>
+        &bull; one byte: the cheat flag, flipped off<br>
+        &bull; the 64-byte SHA-512 checksum at the end, recomputed</div>`;
+
+    document.getElementById('dlBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('dlBtn');
+      btn.disabled = true;
+      try {
+        const cleaned = await clearCheatFlag(bytes);
+        if (cleaned === null) {
+          btn.textContent = 'Already clean — nothing to do';
+          return;
+        }
+        const url = URL.createObjectURL(new Blob([cleaned], { type: 'application/octet-stream' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        btn.textContent = '✓ Downloaded — ' + fileName;
+      } catch (err) {
+        btn.disabled = false;
+        showError('Could not clear the flag', esc(err.message || String(err)));
+      }
+    });
+  }
+
+  function decodeTextSafe(v) {
+    if (typeof v === 'string') return v;
+    try { return decodeText(v); } catch { return String(v); }
+  }
+</script>
+</body>
+</html>
